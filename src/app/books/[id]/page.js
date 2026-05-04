@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,8 +12,31 @@ import { ArrowLeft, BookOpen, User, Tag, Hash } from "lucide-react";
 export default function BookDetailPage({ params }) {
   const { id } = use(params);
   const router = useRouter();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const isLoggedIn = !!session?.user;
+
+  // 🔒 Private Route: redirect to login if not authenticated
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      toast.error("Please login to view book details.");
+      router.push("/login");
+    }
+  }, [session, isPending, router]);
+
+  // Show loading spinner while checking session
+  if (isPending) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-[#C8F400] border-t-transparent rounded-full animate-spin" />
+          <p className="text-gray-500 text-sm">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render anything while redirecting
+  if (!isLoggedIn) return null;
 
   const book = books.find((b) => b.id === id);
 
@@ -40,11 +63,6 @@ export default function BookDetailPage({ params }) {
   };
 
   const handleBorrow = () => {
-    if (!isLoggedIn) {
-      toast.error("Please login to borrow a book.");
-      router.push("/login");
-      return;
-    }
     if (book.available_quantity === 0) {
       toast.error("This book is currently not available.");
       return;
