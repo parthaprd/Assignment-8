@@ -1,34 +1,73 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Input } from "@heroui/react";
 import { User, Link as LinkIcon, ArrowLeft, Check } from "lucide-react";
 import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 
 export default function UpdateProfilePage() {
   const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
 
-  const [name, setName] = useState("John Doe");
-  const [imageUrl, setImageUrl] = useState("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200&h=200");
+  const [name, setName] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [preview, setPreview] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [preview, setPreview] = useState(imageUrl);
+
+  // Pre-fill form with current user data
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      router.push("/login");
+      return;
+    }
+    if (session?.user) {
+      setName(session.user.name || "");
+      setImageUrl(session.user.image || "");
+      setPreview(session.user.image || "");
+    }
+  }, [session, isPending, router]);
 
   const handleImageUrlChange = (e) => {
     setImageUrl(e.target.value);
     setPreview(e.target.value);
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = async () => {
+    if (!name.trim()) {
+      toast.error("Name cannot be empty.");
+      return;
+    }
     setIsLoading(true);
-    // Placeholder — will use BetterAuth updateUser() here
-    setTimeout(() => {
-      toast.success("Profile updated successfully!");
+    try {
+      const { error } = await authClient.updateUser({
+        name,
+        image: imageUrl || undefined,
+      });
+      if (error) {
+        toast.error(error.message || "Update failed. Please try again.");
+      } else {
+        toast.success("Profile updated successfully!");
+        router.push("/profile");
+      }
+    } catch (err) {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
       setIsLoading(false);
-      router.push("/profile");
-    }, 1000);
+    }
   };
+
+  if (isPending) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-[#C8F400] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!session?.user) return null;
 
   return (
     <div className="min-h-screen bg-white">
@@ -105,18 +144,18 @@ export default function UpdateProfilePage() {
             className="w-full mt-4 py-4 rounded-full bg-[#C8F400] text-black font-semibold text-sm hover:bg-[#b0d600] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
-              <span className="flex items-center gap-2">
+              <>
                 <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
                 Updating...
-              </span>
+              </>
             ) : (
-              <span className="flex items-center gap-2">
+              <>
                 <Check className="w-4 h-4" />
                 Save Changes
-              </span>
+              </>
             )}
           </button>
 

@@ -6,14 +6,14 @@ import Image from "next/image";
 import Link from "next/link";
 import books from "@/data/books";
 import toast from "react-hot-toast";
+import { authClient } from "@/lib/auth-client";
 import { ArrowLeft, BookOpen, User, Tag, Hash } from "lucide-react";
 
 export default function BookDetailPage({ params }) {
   const { id } = use(params);
   const router = useRouter();
-
-  // Mock auth state — replace with BetterAuth session later
-  const isLoggedIn = false;
+  const { data: session } = authClient.useSession();
+  const isLoggedIn = !!session?.user;
 
   const book = books.find((b) => b.id === id);
 
