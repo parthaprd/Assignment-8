@@ -4,7 +4,7 @@ import { Button } from "@heroui/react";
 import { BookOpen } from "lucide-react";
 
 export default function Navbar() {
-  // Mock login state for now. Will integrate BetterAuth in Phase 2
+
   const isLoggedIn = false;
 
   return (

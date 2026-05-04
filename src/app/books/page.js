@@ -3,8 +3,10 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import books from "@/data/books";
 import { Search, BookOpen, LayoutGrid, X } from "lucide-react";
+import { Button } from "@heroui/react";
 
 const categories = ["All", "Tech", "Science", "Story"];
 
@@ -17,12 +19,15 @@ const categoryColors = {
 export default function BooksPage() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+  const router = useRouter();
 
   const filteredBooks = useMemo(() => {
     return books.filter((book) => {
-      const matchesSearch = book.title.toLowerCase().includes(search.toLowerCase()) ||
+      const matchesSearch =
+        book.title.toLowerCase().includes(search.toLowerCase()) ||
         book.author.toLowerCase().includes(search.toLowerCase());
-      const matchesCategory = activeCategory === "All" || book.category === activeCategory;
+      const matchesCategory =
+        activeCategory === "All" || book.category === activeCategory;
       return matchesSearch && matchesCategory;
     });
   }, [search, activeCategory]);
@@ -70,7 +75,7 @@ export default function BooksPage() {
                       onClick={() => setActiveCategory(cat)}
                       className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                         activeCategory === cat
-                          ? "bg-neon text-black"
+                          ? "bg-[#C8F400] text-black"
                           : "text-gray-600 hover:bg-gray-100"
                       }`}
                     >
@@ -104,40 +109,51 @@ export default function BooksPage() {
                 <div className="text-6xl mb-4">📚</div>
                 <h3 className="text-xl font-semibold mb-2">No books found</h3>
                 <p className="text-gray-500 text-sm">Try a different search term or category.</p>
-                <button
-                  onClick={() => { setSearch(""); setActiveCategory("All"); }}
-                  className="mt-4 text-sm font-medium text-black underline underline-offset-4"
+                <Button
+                  size="sm"
+                  radius="full"
+                  className="mt-4 bg-black text-white font-medium"
+                  onPress={() => { setSearch(""); setActiveCategory("All"); }}
                 >
                   Clear filters
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
                 {filteredBooks.map((book) => (
-                  <Link key={book.id} href={`/books/${book.id}`} className="group block">
-                    <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-gray-100 mb-3">
-                      <Image
-                        src={book.image_url}
-                        alt={book.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        unoptimized
-                      />
-                      {/* Category Badge */}
-                      <span className={`absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full ${categoryColors[book.category] || "bg-gray-100 text-gray-600"}`}>
-                        {book.category}
-                      </span>
-                    </div>
-                    <h3 className="font-semibold text-sm leading-tight mb-0.5 truncate group-hover:underline underline-offset-2">
-                      {book.title}
-                    </h3>
-                    <p className="text-xs text-gray-500 truncate">{book.author}</p>
-                    <p className="text-xs text-gray-400 mt-1">
+                  <div key={book.id} className="group flex flex-col">
+                    <Link href={`/books/${book.id}`}>
+                      <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-gray-100 mb-3">
+                        <Image
+                          src={book.image_url}
+                          alt={book.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          unoptimized
+                        />
+                        <span
+                          className={`absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                            categoryColors[book.category] || "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {book.category}
+                        </span>
+                      </div>
+                    </Link>
+                    <h3 className="font-semibold text-sm leading-tight mb-0.5 truncate">{book.title}</h3>
+                    <p className="text-xs text-gray-500 truncate mb-1">{book.author}</p>
+                    <p className="text-xs text-gray-400 mb-3">
                       {book.available_quantity > 0
                         ? `${book.available_quantity} copies available`
                         : "Not available"}
                     </p>
-                  </Link>
+                    <button
+                      onClick={() => router.push(`/books/${book.id}`)}
+                      className="w-full mt-auto py-2 px-4 rounded-full bg-[#C8F400] text-black font-semibold text-xs hover:bg-[#b0d600] transition-colors"
+                    >
+                      Details
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
