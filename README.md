@@ -28,6 +28,6 @@ A seamless and modern web application designed to digitize the traditional libra
 | **Lucide React** | Icon library |
 | **React Hot Toast** | Toast notifications |
 | **Swiper.js** | Carousel/slider components |
-| **Framer Motion** | Animations |
+| **Framer Motion** | Animations | 
 
 
