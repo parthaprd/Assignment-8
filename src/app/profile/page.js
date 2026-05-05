@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { User, Mail, Edit3, BookOpen, ArrowLeft } from "lucide-react";
@@ -9,6 +9,8 @@ import { authClient } from "@/lib/auth-client";
 export default function ProfilePage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const [booksBorrowed, setBooksBorrowed] = useState(0);
+  const [currentlyReading, setCurrentlyReading] = useState(0);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -81,11 +83,11 @@ export default function ProfilePage() {
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
           <div className="bg-[#FAFAFA] border border-gray-100 rounded-2xl p-6 text-center">
-            <div className="text-3xl font-clash font-bold mb-1">7</div>
+            <div className="text-3xl font-clash font-bold mb-1">{booksBorrowed}</div>
             <p className="text-xs text-gray-500 font-medium">Books Borrowed</p>
           </div>
           <div className="bg-[#FAFAFA] border border-gray-100 rounded-2xl p-6 text-center">
-            <div className="text-3xl font-clash font-bold mb-1">3</div>
+            <div className="text-3xl font-clash font-bold mb-1">{currentlyReading}</div>
             <p className="text-xs text-gray-500 font-medium">Currently Reading</p>
           </div>
           <div className="col-span-2 md:col-span-1 bg-[#C8F400] rounded-2xl p-6 text-center">
